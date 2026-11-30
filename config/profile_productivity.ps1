@@ -58,12 +58,10 @@ $PSStyle.Formatting.Verbose = "`e[38;2;167;231;242m"
 $PSStyle.Formatting.Debug   = "`e[38;2;157;78;221m"
 
 # ============================================
-# Terminal Icons (only in Windows Terminal)
+# Terminal Icons
 # ============================================
 
-if ($env:WT_SESSION) {
-    Import-Module Terminal-Icons -ErrorAction SilentlyContinue
-}
+Import-Module Terminal-Icons -ErrorAction SilentlyContinue
 
 # ============================================
 # Oh My Posh
