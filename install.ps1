@@ -544,6 +544,20 @@ function Install-TerminalIcons {
         Write-Info "Installing Terminal-Icons from PowerShell Gallery..."
         Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force | Out-Null
         Install-Module -Name Terminal-Icons -Scope CurrentUser -Force -SkipPublisherCheck
+
+        # This installer can run under Windows PowerShell 5.1, whose user module
+        # directory is not necessarily in PowerShell 7's module search path.
+        $module = Get-Module -ListAvailable Terminal-Icons | Sort-Object Version -Descending | Select-Object -First 1
+        if (-not $module) { throw "Terminal-Icons was not found after installation." }
+        $moduleRoot = Join-Path $powerShellDirectory 'Modules\Terminal-Icons'
+        $target = Join-Path $moduleRoot $module.Version.ToString()
+        if ($module.ModuleBase -ne $target) {
+            New-Item -ItemType Directory -Path $target -Force | Out-Null
+            Copy-Item -Path (Join-Path $module.ModuleBase '*') -Destination $target -Recurse -Force
+        }
+        $pwsh = Get-Command pwsh -ErrorAction Stop
+        & $pwsh.Source -NoLogo -NoProfile -NonInteractive -Command 'Import-Module Terminal-Icons -ErrorAction Stop'
+        if ($LASTEXITCODE -ne 0) { throw "PowerShell 7 could not load Terminal-Icons (exit code $LASTEXITCODE)." }
         Write-Success "Terminal-Icons installed successfully"
     }
     catch {
